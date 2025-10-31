@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Presente surpresa 🙈</title>
+<style>
+  body {
+    font-family: 'Comic Sans MS', cursive, sans-serif;
+    background: linear-gradient(135deg, #ffd1dc, #ffe4e1);
+    text-align: center;
+    color: #4a2c2a;
+    overflow-x: hidden;
+    margin: 0;
+  }
+
+  h1 { margin-top: 30px; }
+  .container {
+    display: none;
+    padding: 20px;
+    max-width: 600px;
+    margin: 0 auto;
+    animation: fadeIn 0.8s ease-in-out;
+  }
+
+  .active { display: block; }
+
+  input, button {
+    padding: 10px 20px;
+    margin: 10px;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+  }
+
+  button {
+    background-color: #ff7eb9;
+    color: white;
+    cursor: pointer;
+  }
+
+  button:hover { background-color: #ff4d94; }
+
+  #balloon-area {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 20px;
+  }
+
+  .balloon {
+    width: 60px;
+    height: 80px;
+    background-color: #ff8fab;
+    border-radius: 50%;
+    margin: 10px;
+    position: relative;
+    cursor: pointer;
+    transition: transform 0.2s;
+  }
+
+  .balloon:after {
+    content: '';
+    width: 2px;
+    height: 20px;
+    background: #666;
+    position: absolute;
+    bottom: -20px;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .balloon.pop {
+    transform: scale(0);
+    opacity: 0;
+  }
+
+  #fireworks {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 100;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<h1>Presente surpresa 🙈</h1>
+
+<!-- Fase 1: Login -->
+<div id="fase1" class="container active">
+  <p>Digite seu nome para começar:</p>
+  <input type="text" id="nome" placeholder="Seu nome...">
+  <button onclick="iniciar()">Entrar</button>
+</div>
+
+<!-- Fase 2: Pergunta 1 -->
+<div id="fase2" class="container">
+  <h2>Bem-vinda, amor da minha vida!</h2>
+  <p>Qual o dia do nosso aniversário de namoro?</p>
+  <input type="text" id="resposta1" placeholder="Digite aqui...">
+  <button onclick="verificar1()">Responder</button>
+  <p id="feedback1"></p>
+</div>
+
+<!-- Fase 3: Pergunta 2 -->
+<div id="fase3" class="container">
+  <h2>Bem-vinda, amor da minha vida!</h2>
+  <p>Qual é a nossa música?</p>
+  <input type="text" id="resposta2" placeholder="Digite aqui...">
+  <button onclick="verificar2()">Responder</button>
+  <p id="feedback2"></p>
+</div>
+
+<!-- Fase 4: Estourar Balões -->
+<div id="fase4" class="container">
+  <h2>Bem-vinda, amor da minha vida!</h2>
+  <p>Estoure o máximo de balões para revelar o grande prêmio 🎈</p>
+  <div id="balloon-area"></div>
+  <p id="contador"></p>
+  <button id="proximo" style="display:none;" onclick="mostrarFase5()">Ver meu prêmio 🎁</button>
+</div>
+
+<!-- Fase 5: Surpresa final -->
+<div id="fase5" class="container">
+  <h2>Você me ganhou! 💕</h2>
+  <p>E de brinde vamos comemorar viajando! ✈️</p>
+  <img src="https://upload.wikimedia.org/wikipedia/commons/3/3e/Aracaju_Orla_de_Atalaia.jpg" width="85%" alt="Aracaju - Orla de Atalaia">
+  <p><strong>Aracaju te espera! 💖</strong></p>
+  <canvas id="fireworks"></canvas>
+</div>
+
+<script>
+let nome = "";
+let baloesEstourados = 0;
+
+function iniciar() {
+  nome = document.getElementById('nome').value.trim();
+  if (nome === "") {
+    alert("Digite seu nome, amor!");
+    return;
+  }
+  mostrarFase(2);
+}
+
+function verificar1() {
+  const resposta = document.getElementById('resposta1').value.trim().toLowerCase();
+  const feedback = document.getElementById('feedback1');
+  const respostasPossiveis = [
+    "01 dezembro", "1 dezembro", "primeiro de dezembro", "01/12", "1/12", "01-12", "1-12", "01 de dezembro", "1 de dezembro"
+  ];
+  if (respostasPossiveis.some(r => resposta.includes(r))) {
+    feedback.textContent = "Acertou, amor! ❤️";
+    setTimeout(() => mostrarFase(3), 1000);
+  } else {
+    feedback.textContent = "Tente de novo, meu amor 😘";
+  }
+}
+
+function verificar2() {
+  const resposta = document.getElementById('resposta2').value.trim().toLowerCase();
+  const feedback = document.getElementById('feedback2');
+  if (resposta.includes("perfume") && resposta.includes("bello")) {
+    feedback.textContent = "Acertou de novo, amor! 💕";
+    setTimeout(() => mostrarFase4(), 1000);
+  } else {
+    feedback.textContent = "Hmm... tenta de novo 😍";
+  }
+}
+
+function mostrarFase(n) {
+  document.querySelectorAll('.container').forEach(div => div.classList.remove('active'));
+  document.getElementById('fase' + n).classList.add('active');
+}
+
+function mostrarFase4() {
+  mostrarFase(4);
+  criarBaloes(15);
+}
+
+function criarBaloes(qtd) {
+  const area = document.getElementById('balloon-area');
+  area.innerHTML = '';
+  baloesEstourados = 0;
+  document.getElementById('contador').textContent = '';
+  document.getElementById('proximo').style.display = 'none';
+
+  for (let i = 0; i < qtd; i++) {
+    const b = document.createElement('div');
+    b.classList.add('balloon');
+    b.style.backgroundColor = randomColor();
+    b.onclick = () => estourar(b);
+    area.appendChild(b);
+  }
+}
+
+function estourar(b) {
+  if (!b.classList.contains('pop')) {
+    b.classList.add('pop');
+    baloesEstourados++;
+    document.getElementById('contador').textContent = `Balões estourados: ${baloesEstourados}`;
+    if (baloesEstourados >= 10) {
+      document.getElementById('proximo').style.display = 'inline-block';
+    }
+  }
+}
+
+function randomColor() {
+  const cores = ['#ff4d94', '#ff8fab', '#ffb3c6', '#ffc2d1', '#ff7096'];
+  return cores[Math.floor(Math.random() * cores.length)];
+}
+
+function mostrarFase5() {
+  mostrarFase(5);
+  iniciarFogos();
+}
+
+function iniciarFogos() {
+  const canvas = document.getElementById('fireworks');
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  let fogos = [];
+
+  function addFogo() {
+    const x = Math.random() * canvas.width;
+    const y = Math.random() * canvas.height / 2;
+    const cores = ['#ff007f', '#ff66b3', '#ffb6c1', '#fff'];
+    for (let i = 0; i < 30; i++) {
+      fogos.push({
+        x: x, y: y,
+        vx: Math.random() * 4 - 2,
+        vy: Math.random() * 4 - 2,
+        r: 3,
+        cor: cores[Math.floor(Math.random() * cores.length)],
+        vida: 60
+      });
+    }
+  }
+
+  function animar() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    fogos.forEach((f, i) => {
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fillStyle = f.cor;
+      ctx.fill();
+      f.x += f.vx;
+      f.y += f.vy;
+      f.vy += 0.05;
+      f.vida--;
+      if (f.vida <= 0) fogos.splice(i, 1);
+    });
+    if (Math.random() < 0.05) addFogo();
+    requestAnimationFrame(animar);
+  }
+
+  animar();
+}
+</script>
+
+</body>
+</html>
